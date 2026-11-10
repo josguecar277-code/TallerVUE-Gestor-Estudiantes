@@ -17,6 +17,63 @@ createApp({
     };
   },
 
+  computed: {
+
+  estudiantesFiltrados() {
+    const texto = this.busqueda.toLowerCase();
+
+    return this.estudiantes.filter(est => {
+      const coincideCarrera =
+        this.filtroCarrera === "Todas" ||
+        est.carrera === this.filtroCarrera;
+
+      const coincideNombre = est.nombre.toLowerCase().includes(texto);
+
+      let coincideEstado = true;
+      if (this.filtroEstado === "aprobados") {
+        coincideEstado = est.calificacion >= 6;
+      }
+      if (this.filtroEstado === "reprobados") {
+        coincideEstado = est.calificacion < 6;
+      }
+
+      return coincideCarrera && coincideNombre && coincideEstado;
+    });
+  },
+
+  total() {
+    return this.estudiantes.length;
+  },
+
+  promedio() {
+    if (this.total === 0) {
+      return "0.0";
+    }
+    const suma = this.estudiantes.reduce(
+      (acc, est) => acc + est.calificacion, 0
+    );
+    return (suma / this.total).toFixed(1);
+  },
+
+  contarAprobados() {
+    return this.estudiantes.filter(est => est.calificacion >= 6).length;
+  },
+
+  contarReprobados() {
+    return this.estudiantes.filter(est => est.calificacion < 6).length;
+  },
+
+  mejorEstudiante() {
+    if (this.total === 0) {
+      return null;
+    }
+    return this.estudiantes.reduce((mejor, actual) =>
+      actual.calificacion > mejor.calificacion ? actual : mejor
+    );
+  }
+},
+ 
+
   methods: {
 
     errorNombre() {
@@ -131,82 +188,11 @@ createApp({
 
     },
 
-    estudiantesFiltrados() {
-
-      const texto = this.busqueda.toLowerCase();
-
-      return this.estudiantes.filter(est => {
-
-        const coincideCarrera =
-        this.filtroCarrera === "Todas" ||
-        est.carrera === this.filtroCarrera;
-
-        const coincideNombre = 
-        est.nombre.toLowerCase().includes(texto);
-
-        let coincideEstado = true;
-
-        if (this.filtroEstado === "aprobados") {
-          coincideEstado = est.calificacion >= 6;
-        }
-
-        if (this.filtroEstado === "reprobados") {
-          coincideEstado = est.calificacion < 6;
-        }
-
-        return (
-          coincideCarrera &&
-          coincideNombre &&
-          coincideEstado
-        );
-
-      });
-    },
+    
 
     // RESUMEN 
 
-    promedio() {
-
-      if (this.estudiantes.length === 0) {
-        return "0.0";
-      }
-
-      const suma = this.estudiantes.reduce(
-        (total, est) => total + est.calificacion, 0
-      );
-
-      return (suma / this.estudiantes.length).toFixed(1);
-    },
-
-    contarAprobados() {
-
-      return this.estudiantes.filter(est =>
-        est.calificacion >= 6 
-      ).length;
-    },
-
-    contarReprobados() {
-
-      return this.estudiantes.filter(est =>
-        est.calificacion < 6
-      ).length;
-    },
-
-    mejorEstudiante() {
-
-      if (this.estudiantes.length === 0) {
-        return null;
-      }
-
-      return this.estudiantes.reduce((mejor, actual) => {
-
-        if (actual.calificacion > mejor.calificacion) {
-          return actual;
-        }
-
-        return mejor;
-      });
-    },
+    
 
     borrarTodo() {
       this.estudiantes = [];
